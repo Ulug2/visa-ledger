@@ -76,6 +76,11 @@ async function ask(page, message, expect, { consent } = {}) {
 const browser = await chromium.launch();
 const context = await browser.newContext();
 const errors = [];
+const cspViolations = [];
+if (process.argv.includes("--csp")) {
+  // Run the sites with tools/serve.mjs, which sends each site's production headers.
+  context.on("console", (m) => /Content Security Policy|Trusted Type/i.test(m.text()) && cspViolations.push(m.text().slice(0, 200)));
+}
 
 // ---------- Sponsor Ledger ----------
 const ledger = await context.newPage();
@@ -131,6 +136,9 @@ reply = await ask(roles, "ask sponsor_ledger: lookup: Monzo", "RESULT", {
 check("Open Roles asks Sponsor Ledger, which answers from its shared lookup", /RESULT sponsor_ledger/.test(reply) && /lookup_employer|Licensed|UK/.test(reply), reply.slice(0, 200));
 
 check("no page errors", errors.length === 0, errors.join("; "));
+if (process.argv.includes("--csp")) {
+  check("no Content-Security-Policy or Trusted Types violations", cspViolations.length === 0, cspViolations.slice(0, 3).join(" | "));
+}
 await browser.close();
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} checks passed`);

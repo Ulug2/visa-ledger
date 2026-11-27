@@ -1,0 +1,17 @@
+{
+  "name": "visa-ledger",
+  "private": true,
+  "description": "Sponsor Ledger and Open Roles: two open agentic websites for international job seekers.",
+  "type": "module",
+  "scripts": {
+    "data": "node data-build/build.mjs",
+    "roles": "node data-build/roles.mjs",
+    "check": "node ../agentic-web/skills/agentify-website/scripts/build_network.mjs sites/sponsor-ledger/sponsor_ledger.hocon --manifest sites/sponsor-ledger/agent-manifest.json --check && node ../agentic-web/skills/agentify-website/scripts/build_network.mjs sites/open-roles/open_roles.hocon --manifest sites/open-roles/agent-manifest.json --check",
+    "test": "node --test tests/unit.test.mjs",
+    "serve:ledger": "node tools/serve.mjs sites/sponsor-ledger --port 8090",
+    "serve:roles": "node tools/serve.mjs sites/open-roles --port 8091 --host localhost",
+    "fake-llm": "node tools/fake-llm.mjs --port 8099 --log llm.jsonl",
+    "e2e": "node tools/e2e.mjs --csp"
+  },
+  "license": "Apache-2.0"
+}
