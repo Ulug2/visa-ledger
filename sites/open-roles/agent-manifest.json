@@ -1,0 +1,87 @@
+{
+  "brand": "Open Roles",
+  "networks": [
+    {
+      "name": "open_roles",
+      "front_man": "roles_assistant",
+      "hocon": "./open_roles.network.json",
+      "description": "Find open roles at technology employers, with what each posting says about visa sponsorship, and ask Sponsor Ledger for an employer's record.",
+      "tags": [
+        "agentified-website",
+        "jobs",
+        "visa-sponsorship",
+        "international-students"
+      ],
+      "sample_queries": [
+        "New grad software engineering roles in London that don't rule out sponsorship.",
+        "Which Stripe roles in Dublin say anything about visas?",
+        "Save the first three and check whether those employers have sponsored H-1B visas.",
+        "Read Datadog's board live and show internships.",
+        "Can you apply to this role for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8090"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only Sponsor Ledger, after the visitor agrees, plus page-local actions. The job board APIs are read by the page's own code."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "open_roles",
+    "front_man": "roles_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#5b3cc4"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "open_roles",
+        "front_man": "roles_assistant",
+        "aliases": [
+          "open_roles",
+          "roles_assistant"
+        ],
+        "url": "open_roles"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_board_state",
+      "search_roles",
+      "get_role",
+      "list_companies",
+      "refresh_company",
+      "save_roles",
+      "unsave_roles"
+    ]
+  }
+}

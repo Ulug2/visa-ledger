@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Roles: tech jobs, with what each posting says about visas</title>
+  <meta name="description" content="Open roles at technology employers, read from their own job boards, with what each posting says about visa sponsorship. Its assistant asks Sponsor Ledger for each employer's government record.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="agent-manifest" type="application/json" href="agent-manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/view.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#results">Skip to the roles</a>
+  <header class="bar">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>Open Roles</a>
+    <p id="data-line" class="data-line">Reading the job boards…</p>
+  </header>
+
+  <main class="layout">
+    <form id="filters" class="filters" aria-label="Filter roles">
+      <label for="f-query">Title or keyword</label>
+      <input id="f-query" name="query" type="search" placeholder="Software engineer, data, intern">
+      <label for="f-company">Company</label>
+      <select id="f-company" name="company"><option value="">All companies</option></select>
+      <button type="button" id="refresh" class="ghost small">Read this company's board live</button>
+      <p id="board-status" class="board-status" role="status"></p>
+      <label for="f-location">Place</label>
+      <input id="f-location" name="location" type="text" placeholder="London, New York, Remote">
+      <fieldset>
+        <legend>Kind of role</legend>
+        <div id="f-kinds"></div>
+      </fieldset>
+      <fieldset>
+        <legend>What the posting says about visas</legend>
+        <label class="check"><input type="radio" name="visa" value="any" checked> Every role</label>
+        <label class="check"><input type="radio" name="visa" value="not_ruled_out"> Hide roles that refuse sponsorship or limit who can apply</label>
+        <label class="check"><input type="radio" name="visa" value="offers"> Only roles that offer sponsorship</label>
+      </fieldset>
+      <button type="submit">Show roles</button>
+    </form>
+
+    <section class="list" aria-labelledby="list-title">
+      <h1 id="list-title">Open roles, with the visa small print up front</h1>
+      <p class="lede">Each posting's own words about sponsorship, citizenship and clearance, read before you apply. For an employer's government record, the assistant asks Sponsor Ledger.</p>
+      <p id="result-count" class="count" role="status" aria-live="polite"></p>
+      <ul id="results" class="results"></ul>
+    </section>
+
+    <aside class="side" aria-labelledby="shortlist-title">
+      <h2 id="shortlist-title">Saved roles <span id="shortlist-count"></span></h2>
+      <div id="shortlist"></div>
+    </aside>
+  </main>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask Open Roles</h2>
+    <p>Ask for roles in your words, such as "new grad engineering roles in London that don't rule out sponsorship". For an employer's sponsorship record, the assistant asks Sponsor Ledger, another site, after you agree.</p>
+    <p class="assistant-note">Your messages and the roles it reads go to the AI provider you choose in the settings below, on your own key. Your key is never sent to this site or to Sponsor Ledger.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. The board still works.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+
+  <dialog id="role-dialog" class="role-dialog" aria-labelledby="role-title"></dialog>
+
+  <footer class="foot">
+    <p>Roles are read from each employer's public job board (Greenhouse, Lever, Ashby, Workable). Apply on the employer's own site. Visa wording is matched by pattern, so read the posting yourself; this is not legal advice.</p>
+  </footer>
+</body>
+</html>

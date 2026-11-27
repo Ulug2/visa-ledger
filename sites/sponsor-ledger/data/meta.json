@@ -1,0 +1,90 @@
+{
+  "v": 1,
+  "builtAt": "2026-11-27T06:40:00.159Z",
+  "employers": 248311,
+  "sources": [
+    {
+      "partial": [
+        "2023"
+      ],
+      "totals": {
+        "2021": 475117,
+        "2022": 466184,
+        "2023": 176946
+      },
+      "id": "uscis-h1b",
+      "country": "US",
+      "name": "H-1B Employer Data Hub",
+      "publisher": "U.S. Citizenship and Immigration Services (USCIS)",
+      "url": "https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub",
+      "coverage": "Fiscal years 2021, 2022, 2023 (partial year, as published)",
+      "years": [
+        "2023",
+        "2022",
+        "2021"
+      ],
+      "rows": 154104,
+      "employers": 84344,
+      "means": "USCIS approved (or denied) H-1B petitions this employer filed. Initial = new H-1B employment, usually a new hire; continuing = extensions, amendments and transfers."
+    },
+    {
+      "id": "uk-register",
+      "country": "UK",
+      "name": "Register of licensed sponsors: workers",
+      "publisher": "UK Home Office",
+      "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers",
+      "coverage": "Register published 2026-11-26",
+      "date": "2026-11-26",
+      "rows": 142838,
+      "employers": 126603,
+      "skilledWorkerEmployers": 113360,
+      "means": "The employer holds a Home Office licence to sponsor workers on the routes listed. A licence does not mean every role qualifies: the role must meet the route's salary and skill rules."
+    },
+    {
+      "id": "ind",
+      "country": "NL",
+      "name": "Public register of recognised sponsors: regular labour and highly skilled migrants",
+      "publisher": "Immigration and Naturalisation Service (IND), Netherlands",
+      "url": "https://ind.nl/en/public-register-recognised-sponsors/public-register-regular-labour-and-highly-skilled-migrants",
+      "coverage": "Register updated 2026-11-03",
+      "date": "2026-11-03",
+      "rows": 13086,
+      "employers": 13036,
+      "means": "The IND recognises the employer as a sponsor, which it must be to hire a highly skilled migrant. The role must still meet the salary criterion."
+    },
+    {
+      "id": "lmia",
+      "country": "CA",
+      "name": "Employers who were issued a positive Labour Market Impact Assessment (LMIA)",
+      "publisher": "Employment and Social Development Canada (ESDC)",
+      "url": "https://open.canada.ca/data/en/dataset/90fed587-1364-4f33-a9ee-208181dc0b97",
+      "coverage": "Quarters 2025 Q3 to 2026 Q2",
+      "quarters": [
+        "2025 Q3",
+        "2025 Q4",
+        "2026 Q1",
+        "2026 Q2"
+      ],
+      "rows": 37148,
+      "employers": 26410,
+      "means": "ESDC approved this employer to hire temporary foreign workers for the positions counted. Many skilled hires use LMIA-exempt routes instead, so no record here does not mean no sponsorship."
+    }
+  ],
+  "split": [
+    "al",
+    "ca",
+    "ch",
+    "co",
+    "in",
+    "ma",
+    "pr",
+    "re",
+    "sa",
+    "st"
+  ],
+  "shards": {
+    "files": 1370,
+    "bytes": 32675841
+  },
+  "disclaimer": "Public records from government registers, matched by employer name. A record shows what an employer did or holds, not what it will do for you. Not legal advice."
+}

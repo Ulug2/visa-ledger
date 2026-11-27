@@ -1,0 +1,88 @@
+{
+  "brand": "Sponsor Ledger",
+  "networks": [
+    {
+      "name": "sponsor_ledger",
+      "front_man": "ledger_assistant",
+      "hocon": "./sponsor_ledger.network.json",
+      "description": "Ask whether an employer has sponsored work visas in the US, UK, Canada or the Netherlands, from government records, or what a posting's small print says.",
+      "tags": [
+        "agentified-website",
+        "visa-sponsorship",
+        "jobs",
+        "international-students",
+        "open-data"
+      ],
+      "sample_queries": [
+        "Has Stripe sponsored H-1B visas, and is it a licensed UK sponsor?",
+        "Here is a posting. Can I apply on an F-1 visa? <paste the posting>",
+        "Compare Shopify, Booking.com and Stripe for sponsorship in Canada and add them to my comparison list.",
+        "Which of these employers have open roles right now?",
+        "Will Google sponsor my H-1B if I get an offer?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8091"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the Open Roles job board, after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "sponsor_ledger",
+    "front_man": "ledger_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#244e8c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "sponsor_ledger",
+        "front_man": "ledger_assistant",
+        "aliases": [
+          "sponsor_ledger",
+          "ledger_assistant"
+        ],
+        "url": "sponsor_ledger"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_ledger_state",
+      "lookup_employer",
+      "check_posting",
+      "compare_employers",
+      "get_sources",
+      "add_to_comparison",
+      "remove_from_comparison"
+    ]
+  }
+}

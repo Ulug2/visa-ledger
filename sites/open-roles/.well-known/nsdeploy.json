@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "open_roles",
+      "front_man": "roles_assistant",
+      "aliases": [
+        "open_roles",
+        "roles_assistant"
+      ],
+      "url": "open_roles"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

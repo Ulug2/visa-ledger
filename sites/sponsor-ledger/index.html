@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sponsor Ledger: which employers sponsor work visas</title>
+  <meta name="description" content="Check whether an employer has sponsored work visas in the United States, United Kingdom, Canada or the Netherlands, from the governments' own records. Callable by other agentic websites.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="agent-manifest" type="application/json" href="agent-manifest.json">
+  <link rel="preload" href="fonts/public-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+  <script type="module" src="js/webmcp.js"></script>
+</head>
+<body>
+  <a class="skip" href="#lookup-name">Skip to the employer search</a>
+  <header class="top">
+    <a class="brand" href="./" aria-label="Sponsor Ledger home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="4 2.2"/><path d="M10 17l4 4 8-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Sponsor Ledger
+    </a>
+    <nav aria-label="Sections">
+      <a href="#posting">Check a posting</a>
+      <a href="#compare">Compare</a>
+      <a href="#assistant">Ask</a>
+      <a href="#sources">Sources</a>
+      <a href="#builders">For agent sites</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Has this employer sponsored work visas?</h1>
+      <p class="lede">Answers from the governments' own records in the United States, the United Kingdom, Canada and the Netherlands, with the source and date for every line.</p>
+      <form id="lookup-form" class="lookup" role="search" autocomplete="off">
+        <label for="lookup-name">Employer name</label>
+        <div class="lookup-row">
+          <div class="combo">
+            <input id="lookup-name" name="name" type="text" required minlength="2" maxlength="120"
+              placeholder="For example Stripe, Booking.com or Shopify"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lookup-suggestions">
+            <ul id="lookup-suggestions" role="listbox" aria-label="Registered names" hidden></ul>
+          </div>
+          <button type="submit">Look up</button>
+        </div>
+        <p class="try">Try
+          <button type="button" class="link" data-try="Stripe">Stripe</button>,
+          <button type="button" class="link" data-try="Booking.com">Booking.com</button> or
+          <button type="button" class="link" data-try="Shopify">Shopify</button>.
+          <span class="data-line"><span id="data-count">250,000</span> employers, data built <span id="data-date">recently</span>.</span>
+        </p>
+        <p id="lookup-status" class="status" role="status" aria-live="polite"></p>
+      </form>
+      <div id="lookup-result" class="result" tabindex="-1" aria-live="polite"></div>
+    </section>
+
+    <section id="posting" class="panel" aria-labelledby="posting-title">
+      <h2 id="posting-title">Check what a posting says</h2>
+      <p>Paste a job posting. The ledger quotes any sentence about visa sponsorship, citizenship, clearance or the right to work, so you see it before you apply.</p>
+      <form id="posting-form">
+        <label for="posting-text">Posting text</label>
+        <textarea id="posting-text" rows="7" maxlength="20000" placeholder="Paste the full posting, including the small print at the end."></textarea>
+        <button type="submit">Check the posting</button>
+      </form>
+      <div id="posting-result" aria-live="polite"></div>
+    </section>
+
+    <section id="compare" class="panel" aria-labelledby="compare-title">
+      <h2 id="compare-title">Compare employers</h2>
+      <p>Rank your list by each employer's record in one country.</p>
+      <div id="compare-list"></div>
+      <div class="compare-controls">
+        <label for="compare-country">Country</label>
+        <select id="compare-country">
+          <option value="US">United States</option>
+          <option value="UK">United Kingdom</option>
+          <option value="CA">Canada</option>
+          <option value="NL">Netherlands</option>
+        </select>
+        <button type="button" id="compare-run">Rank the list</button>
+        <button type="button" id="compare-clear" class="ghost">Clear the list</button>
+      </div>
+      <div id="compare-table"></div>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the ledger</h2>
+      <p>Ask in your own words: whether an employer sponsors, what a posting's small print means, or to compare a few employers. The assistant answers only from the records on this page, and can ask the Open Roles job board for open roles.</p>
+      <p class="assistant-note">Your messages and the records it reads go to the AI provider you choose in the settings below, on your own key. Your key is never sent to this site or to any other site.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. The lookup above still works.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section id="sources" class="panel" aria-labelledby="sources-title">
+      <h2 id="sources-title">Where the records come from</h2>
+      <p>Every line on this page comes from one of these public files, matched by employer name. A record shows what an employer did or holds. It is not a promise about your application, and it is not legal advice.</p>
+      <ul id="sources-list" class="sources"></ul>
+    </section>
+
+    <section id="builders" class="panel" aria-labelledby="builders-title">
+      <h2 id="builders-title">For agentic websites</h2>
+      <p>Sponsor Ledger is an open agentic website. Any other agentic site's assistant can ask it about an employer, after its visitor agrees, on that visitor's own AI key. Its lookups also run on this site through the action bridge, so the answers come from the records, not from a model's memory.</p>
+      <dl class="builder-facts">
+        <dt>Network URL</dt><dd><code id="network-url">sponsor_ledger</code></dd>
+        <dt>Manifest</dt><dd><a href="agent-manifest.json"><code>agent-manifest.json</code></a></dd>
+        <dt>Shared reads, for every site</dt><dd><code>lookup_employer</code>, <code>check_posting</code>, <code>compare_employers</code>, <code>get_sources</code></dd>
+        <dt>WebMCP</dt><dd id="webmcp-status">In browsers with WebMCP, the same lookups are offered to your own browser agent.</dd>
+      </dl>
+      <p>To call it, list the network URL in your agent's <code>tools</code> and this site's origin in your <code>allowed_peers</code>.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built from public records published by USCIS, the UK Home Office, ESDC Canada and the Dutch IND. Not affiliated with any government. Not legal advice.</p>
+    <p><a href="https://github.com/cognizant-ai-labs/agentic-web">The Open Agentic Web</a></p>
+  </footer>
+</body>
+</html>
