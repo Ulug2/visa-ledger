@@ -27,7 +27,7 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://127.0.0.1:8090"
+    "https://sponsor-ledger.vercel.app"
   ],
   "peer_policy": {
     "mode": "closed",

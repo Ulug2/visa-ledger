@@ -33,7 +33,7 @@
     # This URL works only on this machine. Before hosting, put the job board's https
     # network URL here and in "tools", and its origin in allowed_peers.
     "link_labels": {
-        "http://localhost:8091/open_roles": "Open Roles job board"
+        "https://open-roles-board.vercel.app/open_roles": "Open Roles job board"
     },
 
     "commondefs": {
@@ -111,7 +111,7 @@ Never put the visitor's visa status or nationality in a partner request.
 """,
             "tools": [
                 "posting_reader",
-                "http://localhost:8091/open_roles"
+                "https://open-roles-board.vercel.app/open_roles"
             ]
         },
         {

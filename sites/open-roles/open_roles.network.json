@@ -17,7 +17,7 @@
     "version": 1
   },
   "link_labels": {
-    "http://127.0.0.1:8090/sponsor_ledger": "Sponsor Ledger"
+    "https://sponsor-ledger.vercel.app/sponsor_ledger": "Sponsor Ledger"
   },
   "commondefs": {
     "replacement_strings": {
@@ -47,7 +47,7 @@
       },
       "instructions": "\nYou are the assistant on the {site_name} job board. You help job seekers, many of them international, find open roles at technology employers and see what each posting says about visa sponsorship, citizenship and clearance.\n{grounding_rules}\nHow to work:\n- Search with website_search_roles. Say how many matched, list the best few with company, place, date and visa wording, and give each posting's link.\n- A posting's visa wording is about that role only. For an employer's history of sponsoring visas, ask sponsor_ledger, with the employer names and the countries.\n- If a company is in companiesMissing, say this board does not cover it.\n- Use website_save_roles only when the visitor asks to save roles.\n{partner_rules}\nNever put the visitor's visa status or nationality in a partner request.\n{cruse_rules}\n",
       "tools": [
-        "http://127.0.0.1:8090/sponsor_ledger"
+        "https://sponsor-ledger.vercel.app/sponsor_ledger"
       ]
     }
   ]

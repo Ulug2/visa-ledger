@@ -23,7 +23,7 @@
     # The partner's name on the consent card. Works only on this machine: before hosting,
     # put Sponsor Ledger's https network URL here and in "tools", and its origin in allowed_peers.
     "link_labels": {
-        "http://127.0.0.1:8090/sponsor_ledger": "Sponsor Ledger"
+        "https://sponsor-ledger.vercel.app/sponsor_ledger": "Sponsor Ledger"
     },
     "commondefs": {
         "replacement_strings": {
@@ -90,7 +90,7 @@ Never put the visitor's visa status or nationality in a partner request.
 {cruse_rules}
 """,
             "tools": [
-                "http://127.0.0.1:8090/sponsor_ledger"
+                "https://sponsor-ledger.vercel.app/sponsor_ledger"
             ]
         }
     ]

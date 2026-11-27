@@ -28,7 +28,7 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://localhost:8091"
+    "https://open-roles-board.vercel.app"
   ],
   "peer_policy": {
     "mode": "closed",
