@@ -393,14 +393,15 @@ export class LedgerView {
       ["refuses", "Will not sponsor"],
       ["offers", "Offers sponsorship"],
     ];
-    this.$("#posting-result").replaceChildren(
+    const parts = [
       el("p", { class: `verdict verdict-${r.verdict}` }, r.headline),
       ...groups.filter(([k]) => r[k].length).map(([k, label]) => el("div", { class: "quotes" },
         el("h3", {}, label),
         r[k].map((q) => el("blockquote", {}, q)))),
       r.relocation ? el("p", {}, "It also mentions relocation support.") : null,
       el("p", { class: "disclaimer" }, r.note),
-    );
+    ];
+    this.$("#posting-result").replaceChildren(...parts.filter(Boolean));
   }
 
   drawComparison() {

@@ -55,13 +55,21 @@ export const MAX_POSTING = 20000;
  * :return: The sentence, at most 300 characters.
  */
 function sentenceAround(text, index, length) {
-  const start = Math.max(
-    text.lastIndexOf(".", index) + 1,
-    text.lastIndexOf("\n", index) + 1,
-    index - 200,
-  );
-  const ends = [".", "\n"].map((c) => text.indexOf(c, index + length)).filter((i) => i >= 0);
-  const end = Math.min(ends.length ? Math.min(...ends) + 1 : text.length, index + length + 200);
+  // A sentence ends at ".", "!" or "?" followed by a space and a capital letter, or at a line
+  // break. Abbreviations such as "U.S." do not end a sentence.
+  const boundary = /(?<!\b[A-Z]\.[A-Z])(?<!\b[A-Z])[.!?]\s+(?=[A-Z0-9"“(])|\n/g;
+  let start = Math.max(0, index - 300);
+  let m;
+  boundary.lastIndex = start;
+  while ((m = boundary.exec(text)) && m.index < index) {
+    start = m.index + m[0].length;
+  }
+  let end = Math.min(text.length, index + length + 300);
+  boundary.lastIndex = index + length;
+  const after = boundary.exec(text);
+  if (after && after.index < end) {
+    end = after.index + 1;
+  }
   return text.slice(start, end).replace(/\s+/g, " ").trim();
 }
 

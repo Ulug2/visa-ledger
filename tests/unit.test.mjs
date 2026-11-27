@@ -130,3 +130,10 @@ test("board: search filters by words, place and visa wording", async () => {
   assert.deepEqual(missing.companiesMissing, ["Globex"]);
   assert.equal((await board.role({ id: "zzz" })).ok, false);
 });
+
+test("posting: a quote is the whole sentence, and abbreviations do not cut it", () => {
+  const r = checkPosting("Great team. This position may require access to technology controlled under U.S. export laws without sponsorship for an export license. Apply now.");
+  assert.equal(r.restricts[0], "This position may require access to technology controlled under U.S. export laws without sponsorship for an export license.");
+  const q = checkPosting("We hire worldwide. Applicants must be authorized to work in the U.S. without the need for visa sponsorship! Benefits follow.");
+  assert.match(q.refuses[0], /^Applicants must be authorized to work in the U\.S\. without the need for visa sponsorship!$/);
+});

@@ -23,7 +23,7 @@ bridge with every site, because they return only public records.
 Over a million international students study in the United States alone, and most will need
 an employer to sponsor a work visa. Today the answer to "does this employer sponsor?" sits in
 government spreadsheets, or on ad-funded sites that resell them. Postings bury the answer in
-the last paragraph: on the day this was built, 1,134 of 14,736 postings on Open Roles refused
+the last paragraph: on the day this was built, about 1,100 of 14,700 postings on Open Roles refused
 sponsorship or limited who could apply, and most said nothing at all.
 
 Sponsor Ledger turns the records into a capability the open agentic web can call: a job
