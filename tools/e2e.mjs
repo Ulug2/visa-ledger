@@ -33,6 +33,10 @@ const KEY = "fake-visitor-key-e2e";
 
 const results = [];
 const check = (name, ok, detail = "") => {
+  if (ok === "skip") {
+    console.log(`SKIP ${name}`);
+    return;
+  }
   results.push({ name, ok, detail });
   console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? `: ${detail}` : ""}`);
 };
@@ -73,7 +77,10 @@ async function ask(page, message, expect, { consent } = {}) {
   return (await bots.last().textContent()) || "";
 }
 
-const browser = await chromium.launch();
+// --prod: run against the hosted sites. Their server logs are not available, so the checks
+// that read them are skipped, and Chromium may call the local scripted model from a public page.
+const PROD = process.argv.includes("--prod");
+const browser = await chromium.launch(PROD ? { args: ["--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests"] } : {});
 const context = await browser.newContext();
 const errors = [];
 const cspViolations = [];
@@ -100,7 +107,7 @@ const partnerBefore = readLog("b.jsonl").length;
 reply = await ask(ledger, "ask open_roles: search: engineer", "RESULT", {
   consent: async (page) => {
     const touched = readLog("b.jsonl").length > partnerBefore;
-    check("nothing reaches the partner before the visitor answers the card", !touched);
+    check("nothing reaches the partner before the visitor answers the card", PROD ? "skip" : !touched);
     const label = await page.locator("#ns-msgs .ns-consent-title").last().textContent();
     check("the consent card names the partner", /Open Roles/.test(label), label.trim());
     await page.locator("#ns-msgs .ns-consent-actions button[data-d=allow]").last().click();
@@ -108,9 +115,9 @@ reply = await ask(ledger, "ask open_roles: search: engineer", "RESULT", {
 });
 check("the partner network runs and answers from its shared search", /RESULT open_roles/.test(reply) && /search_roles|roles|total/.test(reply), reply.slice(0, 200));
 const partnerReqs = readLog("b.jsonl").slice(partnerBefore);
-check("the partner served its public files and bridge", partnerReqs.some((r) => r.path === "/agent-manifest.json") && partnerReqs.some((r) => /^\/bridge\//.test(r.path)), `${partnerReqs.length} requests`);
+check("the partner served its public files and bridge", PROD ? "skip" : partnerReqs.some((r) => r.path === "/agent-manifest.json") && partnerReqs.some((r) => /^\/bridge\//.test(r.path)), `${partnerReqs.length} requests`);
 const leaked = partnerReqs.filter((r) => JSON.stringify(r).includes(KEY) || r.authorization || (r.cookies || []).length);
-check("the partner never receives the visitor's key, an Authorization header or a cookie", partnerReqs.length > 0 && leaked.length === 0, `${partnerReqs.length} partner requests checked`);
+check("the partner never receives the visitor's key, an Authorization header or a cookie", PROD ? "skip" : partnerReqs.length > 0 && leaked.length === 0, `${partnerReqs.length} partner requests checked`);
 const llm = readLog("llm.jsonl");
 check("every model call went to the visitor's router with the key", llm.length > 0 && llm.every((r) => r.auth), `${llm.length} model calls`);
 check("the partner's agent ran on the caller's model", llm.filter((r) => r.tools?.includes("website_search_roles")).every((r) => r.model === "fake-model"));
@@ -121,7 +128,7 @@ reply = await ask(ledger, "ask open_roles: search: designer", /declin|RESULT|Ski
   consent: async (page) => page.locator("#ns-msgs .ns-consent-actions button[data-d=decline]").last().click(),
 });
 await ledger.waitForTimeout(500);
-check("declining the card contacts nothing", readLog("b.jsonl").length === declineBefore && /declined/i.test(reply), reply.slice(0, 160));
+check("declining the card contacts nothing", PROD ? "skip" : readLog("b.jsonl").length === declineBefore && /declined/i.test(reply), reply.slice(0, 160));
 
 // ---------- Open Roles asks Sponsor Ledger ----------
 const roles = await context.newPage();
