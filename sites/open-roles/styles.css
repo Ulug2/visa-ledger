@@ -47,6 +47,7 @@ button.link { background: none; color: var(--violet); padding: 0; text-decoratio
 h1 { font-size: 1.75rem; line-height: 1.15; margin: 0 0 6px; letter-spacing: -.01em; }
 .lede { color: var(--soft); margin: 0 0 14px; max-width: 64ch; }
 .count { font-weight: 700; margin: 0 0 10px; }
+.stat { margin: 0 0 16px; padding: 10px 14px; background: #efebff; border-radius: 10px; max-width: 64ch; font-size: .95rem; }
 .results { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 .role { display: grid; grid-template-columns: minmax(0, 1fr) 190px auto; gap: 14px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); border-left: 4px solid transparent; }
 .role:last-child { border-bottom: 0; }

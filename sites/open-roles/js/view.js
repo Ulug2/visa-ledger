@@ -49,6 +49,10 @@ class BoardView {
       const c = await this.page.board.companies();
       $("#f-company").append(...c.companies.map((x) => el("option", { value: x.name }, `${x.name} (${x.roles})`)));
       $("#data-line").textContent = `${c.companies.reduce((a, x) => a + x.roles, 0).toLocaleString("en-US")} open roles at ${c.companies.length} employers, read from their own job boards on ${fmtDate(c.dataDate)}.`;
+      const all = await this.page.board.roles();
+      const ruledOut = all.filter((r) => r.visa === "refuses" || r.visa === "restricted").length;
+      const offers = all.filter((r) => r.visa === "offers").length;
+      $("#stat-line").textContent = `Today ${ruledOut.toLocaleString("en-US")} of these postings refuse visa sponsorship or limit who can apply, ${offers.toLocaleString("en-US")} say they sponsor, and the rest say nothing either way.`;
       await this.searchFromForm();
       this.drawShortlist();
     } catch (error) {
