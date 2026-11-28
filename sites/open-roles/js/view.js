@@ -27,6 +27,10 @@ const $ = (s) => document.querySelector(s);
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
 
 class BoardView {
+  /** How many roles show at first, and how many each "Show more" adds. */
+  static FIRST = 5;
+  static STEP = 10;
+
   constructor(page) {
     this.page = page;
   }
@@ -44,6 +48,7 @@ class BoardView {
       }
     });
     $("#refresh").addEventListener("click", () => this.refresh());
+    $("#show-more").addEventListener("click", () => this.showMore());
     this.page.onChange((event, data) => this.update(event, data));
     try {
       const c = await this.page.board.companies();
@@ -123,15 +128,39 @@ class BoardView {
   }
 
   drawResults(r) {
+    this.lastResult = r;
+    this.visible = BoardView.FIRST;
+    this.renderRoles();
+  }
+
+  /** Draw the first `visible` roles of the last search, and a button for more. */
+  renderRoles() {
+    const r = this.lastResult;
+    const shown = Math.min(this.visible, r.roles.length);
     $("#result-count").textContent = r.total
-      ? `${r.total.toLocaleString("en-US")} roles${r.total > r.shown ? `, showing the newest ${r.shown}` : ""}`
+      ? `${r.total.toLocaleString("en-US")} role${r.total === 1 ? "" : "s"} match, newest first. Showing ${shown}.`
       : "No roles match. Clear a filter or try another word.";
-    $("#results").replaceChildren(...r.roles.map((role) => el("li", { class: `role visa-${role.visa}`, "data-id": role.id },
+    $("#results").replaceChildren(...r.roles.slice(0, shown).map((role) => el("li", { class: `role visa-${role.visa}`, "data-id": role.id },
       el("div", { class: "role-main" },
         el("h3", {}, el("button", { type: "button", class: "role-open", onclick: () => this.page.getRole({ id: role.id }) }, role.title)),
         el("p", { class: "role-meta" }, `${role.company}, ${role.location || "location not given"}`, role.postedAt ? `, posted ${fmtDate(role.postedAt)}` : "")),
       el("p", { class: "role-visa" }, role.visaLabel),
       el("button", { type: "button", class: "save", "aria-pressed": String(this.page.shortlist.ids.includes(role.id)), "aria-label": `Save ${role.title} at ${role.company}`, onclick: (e) => this.toggleSave(role.id, e.currentTarget) }, "Save"))));
+    const more = $("#show-more");
+    const left = r.roles.length - shown;
+    more.hidden = left <= 0;
+    more.textContent = `Show ${Math.min(BoardView.STEP, left)} more`;
+    const narrow = $("#narrow-note");
+    narrow.hidden = !(left <= 0 && r.total > r.roles.length);
+    narrow.textContent = `These are the newest ${r.roles.length}. Add a keyword, company or place to see others.`;
+  }
+
+  showMore() {
+    const firstNew = this.visible;
+    this.visible += BoardView.STEP;
+    this.renderRoles();
+    // Move focus to the first new role, so keyboard and screen reader users continue there.
+    document.querySelectorAll("#results .role-open")[firstNew]?.focus();
   }
 
   toggleSave(id) {

@@ -59,6 +59,8 @@ h1 { font-size: 1.75rem; line-height: 1.15; margin: 0 0 6px; letter-spacing: -.0
 .visa-offers { border-left-color: var(--offers); } .visa-offers .role-visa, .visa-line.visa-offers { color: var(--offers); }
 .visa-refuses { border-left-color: var(--refuses); } .visa-refuses .role-visa, .visa-line.visa-refuses { color: var(--refuses); }
 .visa-restricted { border-left-color: var(--restricted); } .visa-restricted .role-visa, .visa-line.visa-restricted { color: var(--restricted); }
+.more { display: block; margin: 14px auto 0; }
+.narrow-note { text-align: center; color: var(--soft); font-size: .92rem; margin: 12px 0 0; }
 .save { background: transparent; color: var(--violet); border: 1.5px solid var(--line); padding: 7px 12px; }
 .save:hover { background: #efebff; }
 .save[aria-pressed="true"] { background: var(--violet); color: #fff; border-color: var(--violet); }
