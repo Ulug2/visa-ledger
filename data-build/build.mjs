@@ -15,6 +15,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync, existsSync
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { gzipSync, gunzipSync } from "node:zlib";
 import { normCompany, shardKey } from "../sites/sponsor-ledger/js/names.js";
 
 const require = createRequire(import.meta.url);
@@ -314,72 +315,145 @@ function buildLmia() {
 }
 
 // ---------- US: DOL OFLC LCA disclosure data (optional) ----------
-function buildLca() {
-  const dir = join(RAW, "lca");
-  if (!existsSync(dir)) {
-    return;
-  }
-  const files = readdirSync(dir).filter((x) => /\.(xlsx|csv)$/i.test(x)).sort();
+// DOL refuses scripted downloads, so the spreadsheets exist only where someone downloaded
+// them. Each build that reads them saves a compact per-employer summary in
+// data-build/cache/lca.json.gz (committed), and a build without them (the weekly
+// GitHub Action) reuses that summary instead of dropping the data.
+const LCA_CACHE = join(here, "cache", "lca.json.gz");
+
+/** Read the LCA spreadsheets into {source, employers: {rawName: summary}}. */
+function readLcaFiles(dir, files) {
   const years = new Set();
+  const periods = {};
   let rows = 0;
-  const seen = new Set();
+  const agg = new Map();
+  const perYear = { Year: 1, Month: 12, "Bi-Weekly": 26, Week: 52, Hour: 2080 };
   for (const f of files) {
     const fy = f.match(/FY ?(\d{4})/i)?.[1];
     if (!fy) {
-      throw new Error(`${f}: name the file with its fiscal year, such as LCA_Disclosure_Data_FY2026_Q4.xlsx.`);
+      throw new Error(`${f}: name the file with its fiscal year, such as LCA_Disclosure_Data_FY2025_Q4.xlsx.`);
     }
     years.add(fy);
-    console.log(`Reading ${f} (large files take a minute)…`);
+    const quarter = f.match(/_Q(\d)/i)?.[1];
+    const period = (periods[fy] ??= { quarters: [], from: "", to: "" });
+    if (quarter && !period.quarters.includes(`Q${quarter}`)) {
+      period.quarters.push(`Q${quarter}`);
+      period.quarters.sort();
+    }
+    console.log(`Reading ${f} (a large file takes a minute or two)…`);
     const wb = XLSX.readFile(join(dir, f), { dense: true });
-    const all = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+    const all = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false });
     const head = all[0].map((x) => String(x).trim().toUpperCase());
     const col = (n) => head.indexOf(n);
-    const c = {
-      status: col("CASE_STATUS"), visa: col("VISA_CLASS"), emp: col("EMPLOYER_NAME"), soc: col("SOC_TITLE"),
-      title: col("JOB_TITLE"), wage: col("WAGE_RATE_OF_PAY_FROM"), unit: col("WAGE_UNIT_OF_PAY"), st: col("WORKSITE_STATE"),
-    };
+    const c = { status: col("CASE_STATUS"), decided: col("DECISION_DATE"), visa: col("VISA_CLASS"), emp: col("EMPLOYER_NAME"), soc: col("SOC_TITLE"), wage: col("WAGE_RATE_OF_PAY_FROM"), unit: col("WAGE_UNIT_OF_PAY"), st: col("WORKSITE_STATE") };
     if (c.status < 0 || c.emp < 0) {
       throw new Error(`${f}: no CASE_STATUS / EMPLOYER_NAME column.`);
     }
-    const perYear = { Year: 1, Month: 12, "Bi-Weekly": 26, Week: 52, Hour: 2080 };
-    for (const r of all.slice(1)) {
-      const e = employer(r[c.emp]);
-      if (!e) {
+    for (let i = 1; i < all.length; i++) {
+      const r = all[i];
+      const name = clean(r[c.emp]);
+      const key = normCompany(name);
+      if (!key || key.length < 2) {
         continue;
       }
       rows++;
-      seen.add(e.k);
-      e.lca ??= { fy: {}, soc: {}, st: {}, visa: {}, wages: [] };
-      const y = (e.lca.fy[fy] ??= [0, 0]);
+      const decided = c.decided >= 0 ? new Date(r[c.decided]) : null;
+      if (decided && !isNaN(decided)) {
+        const day = decided.toISOString().slice(0, 10);
+        if (!period.from || day < period.from) {
+          period.from = day;
+        }
+        if (!period.to || day > period.to) {
+          period.to = day;
+        }
+      }
+      let a = agg.get(key);
+      if (!a) {
+        a = { names: {}, fy: {}, soc: {}, st: {}, visa: {}, wages: [] };
+        agg.set(key, a);
+      }
+      bump(a.names, name);
+      const y = (a.fy[fy] ??= [0, 0]);
       const certified = /^certified$/i.test(clean(r[c.status]));
       y[certified ? 0 : 1] += 1;
       if (!certified) {
         continue;
       }
-      bump(e.lca.soc, titleCase(clean(r[c.soc])));
-      bump(e.lca.st, clean(r[c.st]));
-      bump(e.lca.visa, clean(r[c.visa]));
+      bump(a.soc, titleCase(clean(r[c.soc])));
+      bump(a.st, clean(r[c.st]));
+      bump(a.visa, clean(r[c.visa]));
       const wage = num(r[c.wage]) * (perYear[clean(r[c.unit])] || 0);
-      if (wage > 10000 && wage < 2_000_000 && e.lca.wages.length < 400) {
-        e.lca.wages.push(Math.round(wage));
+      if (wage > 10000 && wage < 2_000_000 && a.wages.length < 400) {
+        a.wages.push(Math.round(wage));
       }
     }
+    all.length = 0;
   }
-  if (files.length) {
-    const ys = [...years].sort();
-    sources.push({
+  const employersOut = {};
+  for (const [key, a] of agg) {
+    const w = a.wages.sort((x, y) => x - y);
+    employersOut[key] = {
+      names: top(a.names, 3),
+      lca: {
+        fy: a.fy,
+        soc: top(a.soc, 5),
+        st: top(a.st, 3).map((x) => x[0]),
+        visa: top(a.visa, 3),
+        ...(w.length >= 3 && { wage: w[Math.floor(w.length / 2)] }),
+      },
+    };
+  }
+  const ys = [...years].sort().reverse();
+  // A year with fewer than four quarters is labelled with its quarters and dates.
+  const label = (fy) => {
+    const pd = periods[fy];
+    const part = pd && pd.quarters.length && pd.quarters.length < 4;
+    return part ? `FY${fy} ${pd.quarters.join(", ")} (decisions ${pd.from} to ${pd.to})` : `FY${fy}`;
+  };
+  return {
+    source: {
       id: "dol-lca",
       country: "US",
       name: "LCA Programs (H-1B, H-1B1, E-3) disclosure data",
       publisher: "U.S. Department of Labor, Office of Foreign Labor Certification (OFLC)",
       url: "https://www.dol.gov/agencies/eta/foreign-labor/performance",
-      coverage: `Fiscal years ${ys.join(", ")}`,
-      years: ys.reverse(),
+      coverage: ys.slice().reverse().map(label).join("; "),
+      years: ys,
+      labels: Object.fromEntries(ys.map((fy) => [fy, label(fy)])),
       rows,
-      employers: seen.size,
-      means: "The employer filed a Labor Condition Application, the first step of an H-1B, H-1B1 or E-3 petition, and DOL certified it. It shows intent to sponsor for that job, not that a visa was approved.",
-    });
+      employers: agg.size,
+      means: "The employer filed a Labor Condition Application, the first step of an H-1B, H-1B1 or E-3 petition, and DOL certified it. It shows the employer sponsors for that kind of job, not that a visa was approved.",
+    },
+    employers: employersOut,
+  };
+}
+
+function buildLca() {
+  const dir = join(RAW, "lca");
+  const files = existsSync(dir) ? readdirSync(dir).filter((x) => /\.(xlsx|csv)$/i.test(x)).sort() : [];
+  let data;
+  if (files.length) {
+    data = readLcaFiles(dir, files);
+    mkdirSync(dirname(LCA_CACHE), { recursive: true });
+    writeFileSync(LCA_CACHE, gzipSync(JSON.stringify(data), { level: 9 }));
+  } else if (existsSync(LCA_CACHE)) {
+    console.log("LCA: no spreadsheets in raw/lca, using data-build/cache/lca.json.gz");
+    data = JSON.parse(gunzipSync(readFileSync(LCA_CACHE)).toString("utf8"));
+  } else {
+    return;
   }
+  for (const [key, rec] of Object.entries(data.employers)) {
+    let e = employers.get(key);
+    if (!e) {
+      e = { k: key, names: {} };
+      employers.set(key, e);
+    }
+    for (const [n, count] of rec.names) {
+      bump(e.names, n, count);
+    }
+    e.lcaFinal = rec.lca;
+  }
+  sources.push(data.source);
 }
 
 /** The compact record a shard stores for one employer. */
@@ -393,15 +467,8 @@ function compact(e) {
   if (e.us) {
     out.us = { fy: e.us.fy, st: top(e.us.st, 3).map((x) => x[0]), city: top(e.us.city, 1)[0]?.[0] };
   }
-  if (e.lca) {
-    const w = e.lca.wages.sort((a, b) => a - b);
-    out.lca = {
-      fy: e.lca.fy,
-      soc: top(e.lca.soc, 5),
-      st: top(e.lca.st, 3).map((x) => x[0]),
-      visa: top(e.lca.visa, 3),
-      ...(w.length >= 3 && { wage: w[Math.floor(w.length / 2)] }),
-    };
+  if (e.lcaFinal) {
+    out.lca = e.lcaFinal;
   }
   if (e.uk) {
     out.uk = e.uk;

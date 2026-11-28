@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "builtAt": "2026-11-27T11:09:10.792Z",
-  "employers": 248094,
+  "builtAt": "2026-11-28T01:08:29.607Z",
+  "employers": 256849,
   "sources": [
     {
       "partial": [
@@ -26,6 +26,23 @@
       "rows": 154104,
       "employers": 84344,
       "means": "USCIS approved (or denied) H-1B petitions this employer filed. Initial = new H-1B employment, usually a new hire; continuing = extensions, amendments and transfers."
+    },
+    {
+      "id": "dol-lca",
+      "country": "US",
+      "name": "LCA Programs (H-1B, H-1B1, E-3) disclosure data",
+      "publisher": "U.S. Department of Labor, Office of Foreign Labor Certification (OFLC)",
+      "url": "https://www.dol.gov/agencies/eta/foreign-labor/performance",
+      "coverage": "FY2025 Q4 (decisions 2025-07-01 to 2025-09-30)",
+      "years": [
+        "2025"
+      ],
+      "labels": {
+        "2025": "FY2025 Q4 (decisions 2025-07-01 to 2025-09-30)"
+      },
+      "rows": 118575,
+      "employers": 23557,
+      "means": "The employer filed a Labor Condition Application, the first step of an H-1B, H-1B1 or E-3 petition, and DOL certified it. It shows the employer sponsors for that kind of job, not that a visa was approved."
     },
     {
       "id": "uk-register",
@@ -75,16 +92,22 @@
     "ca",
     "ch",
     "co",
+    "ha",
     "in",
+    "le",
     "ma",
+    "me",
+    "ne",
+    "pa",
     "pr",
     "re",
     "sa",
-    "st"
+    "st",
+    "te"
   ],
   "shards": {
-    "files": 1370,
-    "bytes": 32649935
+    "files": 1527,
+    "bytes": 36052685
   },
   "disclaimer": "Public records from government registers, matched by employer name. A record shows what an employer did or holds, not what it will do for you. Not legal advice."
 }

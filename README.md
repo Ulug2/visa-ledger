@@ -4,9 +4,9 @@ Two open agentic websites for international job seekers, built for the
 [Open Agentic Web Challenge](https://github.com/cognizant-ai-labs/agentic-web).
 
 - **Sponsor Ledger** answers one question from the governments' own records: *has this
-  employer sponsored work visas?* It covers the United States (USCIS H-1B approvals), the
+  employer sponsored work visas?* It covers the United States (USCIS H-1B approvals and DOL labor condition applications), the
   United Kingdom (Home Office register of licensed sponsors), Canada (ESDC positive LMIAs)
-  and the Netherlands (IND recognised sponsors): about 248,000 employers, each line with its
+  and the Netherlands (IND recognised sponsors): about 257,000 employers, each line with its
   source and date. It also reads a job posting's small print about sponsorship, citizenship,
   clearance and the right to work, and quotes it.
 - **Open Roles** is a job board of about 15,000 open roles at 81 technology employers, read
@@ -89,8 +89,12 @@ node data-build/roles.mjs      # job boards -> sites/open-roles/data/roles.json
 The U.S. Department of Labor's LCA disclosure files refuse scripted downloads. To add them,
 download `LCA_Disclosure_Data_FY<year>_Q<n>.xlsx` from the
 [OFLC performance data page](https://www.dol.gov/agencies/eta/foreign-labor/performance)
-into `raw/lca/` and run the build. `.github/workflows/refresh.yml` refreshes the roles every
-day and the registers every Monday.
+into `raw/lca/` and run the build (`node --max-old-space-size=12000 data-build/build.mjs`).
+Each quarterly file holds only that quarter's decisions, and the site labels them that way
+(for example "FY2025 Q4, decisions 2025-07-01 to 2025-09-30"). The build saves a compact
+per-employer summary in `data-build/cache/lca.json.gz`, so later builds without the
+spreadsheets keep the data. `.github/workflows/refresh.yml` refreshes the roles every day and
+the registers every Monday.
 
 Matching is by normalized employer name, and a lookup shows every registered name it
 matched, so a visitor can spot a different company with a similar name. A record shows what

@@ -58,7 +58,8 @@ function usEvidence(meta, name, r) {
     if (certified > 0) {
       const jobs = (r.lca.soc || []).slice(0, 3).map(([t, n]) => `${t} (${n})`).join(", ");
       const wage = r.lca.wage ? ` Median offered wage about $${r.lca.wage.toLocaleString("en-US")} a year.` : "";
-      out.push(line(meta, "dol-lca", "active", name, `${plural(certified, "certified LCA")} in FY${fy}${jobs ? `, mostly ${jobs}` : ""}.${wage}`, `FY${fy}`));
+      const when = sourceOf(meta, "dol-lca").labels?.[fy] || `FY${fy}`;
+      out.push(line(meta, "dol-lca", "active", name, `${plural(certified, "certified LCA")} in ${when}${jobs ? `, mostly ${jobs}` : ""}.${wage}`, when.replace(/ \(.*$/, "")));
     }
   }
   if (r.us) {
