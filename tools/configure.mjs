@@ -71,7 +71,9 @@ for (const site of sites) {
     headers: [
       ...PUBLIC(site.network).map((source) => ({ source, headers: [{ key: "Access-Control-Allow-Origin", value: "*" }, { key: "Cache-Control", value: "public, max-age=300" }] })),
       { source: "/runtime/sandbox-worker.js", headers: [{ key: "Content-Security-Policy", value: WORKER_CSP }] },
-      { source: "/data/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }] },
+      { source: "/data/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=300" }] },
+      { source: "/data/shards/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
+      { source: "/data/meta.json", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       { source: "/", headers: [{ key: "Content-Security-Policy", value: page }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }, { key: "X-Content-Type-Options", value: "nosniff" }] },
       { source: "/index.html", headers: [{ key: "Content-Security-Policy", value: page }] },
     ],

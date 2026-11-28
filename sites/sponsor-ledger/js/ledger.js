@@ -25,11 +25,19 @@ export class Ledger {
    * Fetch one data file.
    *
    * :param path: The path under data/.
+   * :param version: The data build it belongs to; shards are fetched with it, so a page
+   *   never mixes an old meta.json with new shards from the browser cache.
    * :return: The parsed JSON.
    * :raises Error: When the file cannot be read.
    */
-  static async fetchJson(path) {
-    const res = await fetch(new URL(path, DATA), { signal: AbortSignal.timeout(15000) });
+  static async fetchJson(path, version) {
+    const url = new URL(path, DATA);
+    if (version) {
+      url.searchParams.set("v", version);
+    } else {
+      url.searchParams.set("t", String(Math.floor(Date.now() / 60000)));
+    }
+    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
     if (res.status === 404) {
       return null;
     }
@@ -55,7 +63,12 @@ export class Ledger {
     const meta = await this.meta();
     const sk = shardKey(key, meta.split);
     if (!this.cache.has(sk)) {
-      this.cache.set(sk, this.load(`shards/${sk}.json`).then((s) => (s && s.e) || {}));
+      this.cache.set(sk, this.load(`shards/${sk}.json`, meta.builtAt).then((s) => {
+        if (!s) {
+          throw new Error("The ledger's data was just updated. Reload the page to read the new records.");
+        }
+        return s.e || {};
+      }));
     }
     return this.cache.get(sk);
   }
