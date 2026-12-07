@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "builtAt": "2026-11-30T16:53:54.984Z",
-  "employers": 256793,
+  "builtAt": "2026-12-07T16:58:19.106Z",
+  "employers": 256887,
   "sources": [
     {
       "partial": [
@@ -50,11 +50,11 @@
       "name": "Register of licensed sponsors: workers",
       "publisher": "UK Home Office",
       "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers",
-      "coverage": "Register published 2026-11-30",
-      "date": "2026-11-30",
-      "rows": 142542,
-      "employers": 126328,
-      "skilledWorkerEmployers": 113107,
+      "coverage": "Register published 2026-12-07",
+      "date": "2026-12-07",
+      "rows": 142590,
+      "employers": 126385,
+      "skilledWorkerEmployers": 113164,
       "means": "The employer holds a Home Office licence to sponsor workers on the routes listed. A licence does not mean every role qualifies: the role must meet the route's salary and skill rules."
     },
     {
@@ -63,10 +63,10 @@
       "name": "Public register of recognised sponsors: regular labour and highly skilled migrants",
       "publisher": "Immigration and Naturalisation Service (IND), Netherlands",
       "url": "https://ind.nl/en/public-register-recognised-sponsors/public-register-regular-labour-and-highly-skilled-migrants",
-      "coverage": "Register updated 2026-11-03",
-      "date": "2026-11-03",
-      "rows": 13086,
-      "employers": 13036,
+      "coverage": "Register updated 2026-12-01",
+      "date": "2026-12-01",
+      "rows": 13125,
+      "employers": 13074,
       "means": "The IND recognises the employer as a sponsor, which it must be to hire a highly skilled migrant. The role must still meet the salary criterion."
     },
     {
@@ -107,7 +107,7 @@
   ],
   "shards": {
     "files": 1527,
-    "bytes": 36046788
+    "bytes": 36056019
   },
   "disclaimer": "Public records from government registers, matched by employer name. A record shows what an employer did or holds, not what it will do for you. Not legal advice."
 }
