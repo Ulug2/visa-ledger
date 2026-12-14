@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "builtAt": "2026-12-07T16:58:19.106Z",
-  "employers": 256887,
+  "builtAt": "2026-12-14T22:34:19.783Z",
+  "employers": 256842,
   "sources": [
     {
       "partial": [
@@ -50,11 +50,11 @@
       "name": "Register of licensed sponsors: workers",
       "publisher": "UK Home Office",
       "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers",
-      "coverage": "Register published 2026-12-07",
-      "date": "2026-12-07",
-      "rows": 142590,
-      "employers": 126385,
-      "skilledWorkerEmployers": 113164,
+      "coverage": "Register published 2026-12-14",
+      "date": "2026-12-14",
+      "rows": 142542,
+      "employers": 126341,
+      "skilledWorkerEmployers": 113139,
       "means": "The employer holds a Home Office licence to sponsor workers on the routes listed. A licence does not mean every role qualifies: the role must meet the route's salary and skill rules."
     },
     {
@@ -106,8 +106,8 @@
     "te"
   ],
   "shards": {
-    "files": 1527,
-    "bytes": 36056019
+    "files": 1526,
+    "bytes": 36051075
   },
   "disclaimer": "Public records from government registers, matched by employer name. A record shows what an employer did or holds, not what it will do for you. Not legal advice."
 }
