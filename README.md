@@ -9,7 +9,7 @@ Two open agentic websites for international job seekers, built for the
   and the Netherlands (IND recognised sponsors): about 257,000 employers, each line with its
   source and date. It also reads a job posting's small print about sponsorship, citizenship,
   clearance and the right to work, and quotes it.
-- **Open Roles** is a job board of about 15,000 open roles at 81 technology employers, read
+- **Open Roles** is a job board of about 14,000 open roles at 81 technology employers, read
   from their own job boards (Greenhouse, Lever, Ashby, Workable), with what each posting says
   about visas up front.
 
@@ -23,7 +23,7 @@ bridge with every site, because they return only public records.
 Over a million international students study in the United States alone, and most will need
 an employer to sponsor a work visa. Today the answer to "does this employer sponsor?" sits in
 government spreadsheets, or on ad-funded sites that resell them. Postings bury the answer in
-the last paragraph: on the day this was built, about 1,100 of 14,700 postings on Open Roles refused
+the last paragraph: on December 21, 2026, about 1,200 of 14,200 postings on Open Roles refused
 sponsorship or limited who could apply, and most said nothing at all.
 
 Sponsor Ledger turns the records into a capability the open agentic web can call: a job
@@ -34,14 +34,14 @@ record with its source, not a model's guess.
 
 | MVP spec | Here |
 | --- | --- |
-| Data-only network, two or more agents | `sponsor_ledger.hocon`: `ledger_assistant` delegates posting questions to `posting_reader`. `open_roles.hocon`: `roles_assistant`. Built to `.network.json` with the skill's `build_network.mjs`, which reports no errors or warnings. |
+| Data-only network, two or more agents | `sponsor_ledger.hocon`: `ledger_assistant` delegates posting questions to `posting_reader`. `open_roles.hocon`: `roles_assistant`. Built to `.network.json` with the skill's `build_network.mjs`. |
 | Runs in the browser | The agentify-website runtime, unchanged, in each site's `runtime/`. |
 | Grounded capabilities | Site actions wrap the page's own code: lookups, posting checks, comparisons, job search, live board refresh, saved lists. The assistant's lookups show on the page. |
 | Pluggable inference | Hosted Otari by default; any OpenAI-compatible router with the visitor's key; Connect with Otari or OpenRouter. |
 | Peer loading | Each site lists the other's network URL in its agent's `tools` and origin in `allowed_peers`. The consent card names the partner before any contact. |
 | Shared reads | `bridge/bridge-actions.js` shares the lookups with `"*"`: a caller's agent gets live answers from this site's own code, in a hidden frame on this site's origin. |
 | Security | No third-party scripts. A strict Content-Security-Policy with Trusted Types, no inline script, CORS only on the public agent files. The visitor's key goes only to their router. |
-| WebMCP (extension) | Sponsor Ledger registers its lookups with `modelContext` where the browser has WebMCP, so the visitor's own browser agent can call them (`js/webmcp.js`). The same idea is offered to the skill as `templates/webmcp.js`. |
+| WebMCP (extension) | Sponsor Ledger registers its actions with `window.toolManager`, or `modelContext` in earlier Chromium builds, so the visitor's own browser agent can call them. `webmcp.js` is the template offered to the skill in [pull request #107](https://github.com/cognizant-ai-labs/agentic-web/pull/107). |
 | Discovery | `<link rel="agent-manifest">` in each page head, `.well-known/nsdeploy*.json`. |
 
 ## Run it locally
@@ -61,7 +61,7 @@ Open either page. The lookups and the job board work without a key. For the assi
 ## Check it
 
 ```shell
-npm test                 # unit tests: name matching, posting checks, evidence, lookups, search
+npm test                 # unit tests: name matching, posting checks, evidence, lookups, search, WebMCP
 npm run check            # the skill's build_network.mjs --check for both networks
 npm run fake-llm &       # a scripted, OpenAI-compatible model on :8099
 npm run e2e              # real Chromium, both sites, production headers (needs Playwright)
@@ -76,6 +76,23 @@ npm run e2e              # real Chromium, both sites, production headers (needs 
 - declining contacts nothing;
 - both directions of the call;
 - no Content-Security-Policy or Trusted Types violations.
+
+### The judges' conformance check
+
+```shell
+scripts/run-conformance.sh
+```
+
+It runs the challenge's current conformance check on both live sites and saves the reports in
+`docs/conformance/<time>/`, which git ignores. It needs Chrome, and the agentic-web clone next
+to this repository. To include the check's one real model request, set an Otari key with a low
+spending limit for the run. This way it stays out of your shell history:
+
+```shell
+read -rs CONFORMANCE_OTARI_API_KEY && export CONFORMANCE_OTARI_API_KEY
+scripts/run-conformance.sh
+unset CONFORMANCE_OTARI_API_KEY
+```
 
 ## Data
 
